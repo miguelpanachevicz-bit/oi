@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cobrinha (Snake)</title>
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #fff;
+      margin-top: 30px;
+    }
+    canvas {
+      background: #000;
+      border: 2px solid #0f0;
+    }
+  </style>
+</head>
+<body>
+  <h2>Pontos: <span id="score">0</span></h2>
+  <canvas id="game" width="400" height="400"></canvas>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const box = 20;
+    let score = 0;
+
+    let snake = [{ x: 200, y: 200 }];
+    let direction = "RIGHT";
+    let food = spawnFood();
+
+    function spawnFood() {
+      return {
+        x: Math.floor(Math.random() * (canvas.width / box)) * box,
+        y: Math.floor(Math.random() * (canvas.height / box)) * box,
+      };
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowUp" && direction !== "DOWN") direction = "UP";
+      else if (e.key === "ArrowDown" && direction !== "UP") direction = "DOWN";
+      else if (e.key === "ArrowLeft" && direction !== "RIGHT") direction = "LEFT";
+      else if (e.key === "ArrowRight" && direction !== "LEFT") direction = "RIGHT";
+    });
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "red";
+      ctx.fillRect(food.x, food.y, box, box);
+
+      let head = { ...snake[0] };
+      if (direction === "UP") head.y -= box;
+      if (direction === "DOWN") head.y += box;
+      if (direction === "LEFT") head.x -= box;
+      if (direction === "RIGHT") head.x += box;
+
+      if (
+        head.x < 0 || head.x >= canvas.width ||
+        head.y < 0 || head.y >= canvas.height ||
+        snake.some((part) => part.x === head.x && part.y === head.y)
+      ) {
+        alert("Fim de jogo! Pontos: " + score);
+        snake = [{ x: 200, y: 200 }];
+        direction = "RIGHT";
+        score = 0;
+        document.getElementById("score").innerText = score;
+        food = spawnFood();
+        return;
+      }
+
+      snake.unshift(head);
+
+      if (head.x === food.x && head.y === food.y) {
+        score++;
+        document.getElementById("score").innerText = score;
+        food = spawnFood();
+      } else {
+        snake.pop();
+      }
+
+      ctx.fillStyle = "#0f0";
+      snake.forEach((part) => ctx.fillRect(part.x, part.y, box, box));
+    }
+
+    setInterval(loop, 120);
+  </script>
+</body>
+</html>
